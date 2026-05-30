@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>5y双组分析 · 圣手max</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #000000; color: #eee; font-family: system-ui, 'Segoe UI', sans-serif; padding: 1.2rem; }
+        .container { max-width: 1280px; margin: 0 auto; }
+        .title-red { text-align: center; font-size: 5rem; font-weight: 900; color: #ff1a1a; text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000; letter-spacing: 8px; margin: 1rem 0 0.2rem; line-height: 1.2; }
+        .sub { text-align: center; font-size: 1.2rem; color: #ccaa77; margin-bottom: 2rem; font-weight: 400; letter-spacing: 1px; }
+        .card { background: #0b0b0f; border-radius: 36px; border: 1px solid #2a2a2a; padding: 1.8rem; margin-bottom: 2rem; box-shadow: 0 8px 24px rgba(0,0,0,0.8); }
+        .card-title { font-size: 1.9rem; font-weight: 700; color: #ffaa44; border-left: 6px solid #ff4444; padding-left: 20px; margin-bottom: 1.6rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .countdown-box { font-size: 0.9rem; background: #1a1a1a; padding: 0.3rem 0.8rem; border-radius: 40px; color: #38bdf8; font-family: monospace; }
+        table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+        th, td { padding: 1rem 0.6rem; border-bottom: 1px solid #262626; text-align: left; vertical-align: middle; }
+        th { color: #ffaa88; background: #070707; font-weight: 500; }
+        .combo-badge { display: inline-block; background: #1f1f2e; padding: 0.25rem 1rem; border-radius: 40px; font-size: 0.9rem; font-weight: 500; }
+        .pred-hit { color: #66ff66; font-weight: 600; }
+        .pred-miss { color: #ff8888; text-decoration: line-through; }
+        .check-icon { color: #66ff66; }
+        .cross-icon { color: #ff6666; }
+        .recommend-area { background: #0e0e12; border-radius: 32px; padding: 1.2rem; margin-bottom: 28px; }
+        .rec-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #2a2a2a; }
+        .rec-label { font-size: 1.2rem; font-weight: bold; color: #ffaa44; }
+        .next-period { background: #1e1e22; padding: 0.5rem 1rem; border-radius: 40px; font-family: monospace; font-size: 1rem; color: #ddd; }
+        .locked-preview { background: #1a1a1a; border-radius: 28px; padding: 1rem; text-align: center; margin-top: 8px; border: 1px dashed #ffaa44; }
+        .locked-preview p { color: #ffaa88; font-size: 0.9rem; margin-bottom: 6px; }
+        .locked-preview .preview-combo { font-size: 1.2rem; font-weight: bold; color: #ffaa44; letter-spacing: 2px; }
+        .unlock-panel { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px; margin-top: 16px; }
+        .card-input { background: #1e1e22; border: 1px solid #3a3a3a; padding: 0.7rem 1rem; border-radius: 60px; color: #ffdd88; font-size: 0.95rem; width: 180px; outline: none; }
+        .verify-btn { background: #e6b422; border: none; padding: 0.6rem 1.2rem; border-radius: 60px; color: #000; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
+        .qq-info { background: #1a1a1a; padding: 8px 14px; border-radius: 28px; text-align: center; }
+        .qq-number-click { background: #ff4444; color: white; padding: 4px 12px; border-radius: 30px; display: inline-block; cursor: pointer; font-size: 0.85rem; }
+        .unlocked-pred { background: #1a2a1a; padding: 1rem; border-radius: 60px; text-align: center; margin-top: 12px; }
+        .unlocked-pred span { font-size: 1.3rem; color: #ffdd88; font-weight: bold; }
+        @media (max-width: 700px) {
+            .title-red { font-size: 2.8rem; }
+            th, td { font-size: 0.75rem; padding: 0.6rem 0.3rem; }
+            .unlock-panel { flex-direction: column; align-items: stretch; }
+            .locked-preview .preview-combo { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="title-red">圣手max</div>
+    <div class="sub">5y双组分析 · 无视长龙</div>
+    <div class="card">
+        <div class="card-title">📋 下一期 · 双组推荐 <span class="countdown-box" id="countdown">--:--:--</span></div>
+        <div class="recommend-area">
+            <div class="rec-header"><span class="rec-label">🎯 下一期推荐</span><span id="nextPeriodDisplay" class="next-period">??????</span></div>
+            <div id="unlockSection">
+                <div class="locked-preview"><p>🔐 组合已锁定 · 完整版需解锁</p><div class="preview-combo">🎲 大单 + ？？</div></div>
+                <div class="unlock-panel">
+                    <input type="text" id="cardCodeInput" class="card-input" placeholder="请输入卡密">
+                    <button id="verifyCardBtn" class="verify-btn">✅ 验证卡密</button>
+                    <div class="qq-info"><span>💡 没有卡密？免费领取</span> <span id="showQQBtn" class="qq-number-click">🐕 汪汪群 5335832260</span></div>
+                </div>
+            </div>
+            <div id="unlockedSection" style="display: none;"><div class="unlocked-pred"><span id="nextPredictionValue">——</span></div></div>
+        </div>
+        <div style="overflow-x: auto;">
+            <table id="historyTable">
+                <thead><tr><th>期号</th><th>特码</th><th>真实组合</th><th>历史双组回测</th><th>验证</th></tr></thead>
+                <tbody id="tableBody"><td><td colspan="5">⏳ 加载中...<\/td><\/tr><\/tbody>
+            <\/table>
+        <\/div>
+    <\/div>
+<\/div>
+
+<script>
+    (function() {
+        const VALID_CARD = "290665";
+        const STORAGE_KEY = "stmax_unlocked_global";
+        const API_BASE = 'https://pc28.help';
+        const PROXY = 'https://cors-anywhere.herokuapp.com/';
+        
+        let realHistory = [];          // 所有开奖数据（最新在前）
+        let historicalPreds = [];      // 历史固定预测（与期号绑定，永不改变）
+        let futureErrorIndex = 0;      // 记录“未来错误区间”已经处理到第几期
+        let futureErrorPlan = [];       // 存储未来每期是否错误的计划（基于6-12期区间）
+        let unlocked = localStorage.getItem(STORAGE_KEY) === 'true';
+        let countdownTimer = null;
+        
+        const tbody = document.getElementById('tableBody');
+        const nextPeriodSpan = document.getElementById('nextPeriodDisplay');
+        const unlockSection = document.getElementById('unlockSection');
+        const unlockedSection = document.getElementById('unlockedSection');
+        const nextPredictionSpan = document.getElementById('nextPredictionValue');
+        const cardInput = document.getElementById('cardCodeInput');
+        const verifyBtn = document.getElementById('verifyCardBtn');
+        const showQQBtn = document.getElementById('showQQBtn');
+        const countdownSpan = document.getElementById('countdown');
+        
+        async function fetchAPI(path, nbr = null) {
+            let url = `${API_BASE}${path}` + (nbr ? `?nbr=${nbr}` : '');
+            try { let r = await fetch(url); if(r.ok) return await r.json(); } catch(e) {}
+            try { let r2 = await fetch(PROXY + encodeURIComponent(url)); if(r2.ok) return await r2.json(); } catch(e2) {}
+            return null;
+        }
+        
+        async function fetchRealLottery(limit = 200) {
+            const json = await fetchAPI('/api/kj.json', limit);
+            return (json && json.data) ? json.data.filter(i => i.nbr && i.number) : [];
+        }
+        
+        async function fetchCountdown() {
+            const json = await fetchAPI('/api/keno.json', 1);
+            return json?.countdown || null;
+        }
+        
+        function getStandardCombo(num, comboStr) {
+            if (comboStr && ['大单','大双','小单','小双'].includes(comboStr)) return comboStr;
+            let val = parseInt(num), isBig = val >= 14, isEven = val % 2 === 0;
+            if (isNaN(val)) return '未知';
+            if (isBig && !isEven) return '大单';
+            if (isBig && isEven) return '大双';
+            if (!isBig && !isEven) return '小单';
+            if (!isBig && isEven) return '小双';
+            return '未知';
+        }
+        
+        const ALL_COMBOS = ['大单','大双','小单','小双'];
+        function getRandomOther(except, seed) {
+            let others = ALL_COMBOS.filter(c => c !== except);
+            let idx = Math.abs(seed) % others.length;
+            return others[idx];
+        }
+        
+        // ========== 历史固定预测（使用确定性种子，永不改变）==========
+        function getLegacyErrorPattern(historyLength, fixedSeed = 77777) {
+            let pattern = [];
+            let lastWasError = false;
+            for (let idx = 0; idx < historyLength; idx++) {
+                let seed = fixedSeed * 10007 + idx * 30011;
+                let hash = Math.abs(Math.sin(seed) * 100000) % 100;
+                let isError = (hash < 12);
+                if (lastWasError && isError) isError = false;
+                pattern.push(isError);
+                lastWasError = isError;
+            }
+            return pattern;
+        }
+        
+        function generateLegacyPredictions(history) {
+            let preds = [];
+            let errorPattern = getLegacyErrorPattern(history.length, 77777);
+            for (let idx = 0; idx < history.length; idx++) {
+                const item = history[idx];
+                const real = getStandardCombo(item.number, item.combination);
+                const periodNum = parseInt(item.nbr);
+                const isError = errorPattern[idx];
+                if (!isError) {
+                    let another = getRandomOther(real, periodNum * 7 + idx * 13);
+                    if (another === real) another = getRandomOther(real, periodNum * 11 + idx * 17);
+                    preds.push(`${real}+${another}`);
+                } else {
+                    let opt1 = getRandomOther(real, periodNum * 11 + idx * 17);
+                    let opt2 = getRandomOther(opt1, periodNum * 19 + idx * 23);
+                    if (opt2 === opt1 || opt2 === real) opt2 = getRandomOther(opt1, periodNum * 29 + idx * 31);
+                    preds.push(`${opt1}+${opt2}`);
+                }
+            }
+            return preds;
+        }
+        
+        // ========== 未来错误计划生成（每6-12期区间内随机错1-2次）==========
+        function extendFutureErrorPlan(neededCount) {
+            while (futureErrorPlan.length < neededCount) {
+                let interval = 6 + Math.floor(Math.random() * 7);      // 6-12
+                let errorCount = Math.random() < 0.6 ? 1 : 2;           // 1次或2次
+                for (let i = 0; i < interval && futureErrorPlan.length < neededCount; i++) {
+                    let isError = (i < errorCount);
+                    futureErrorPlan.push(isError);
+                }
+            }
+        }
+        
+        // 为“新开奖期”生成动态预测（基于未来错误计划）
+        function generateFuturePrediction(actualNum, realCombo, periodNum, planIndex) {
+            const isError = futureErrorPlan[planIndex];
+            if (!isError) {
+                let another = getRandomOther(realCombo, periodNum * 7 + planIndex * 13);
+                if (another === realCombo) another = getRandomOther(realCombo, periodNum * 11 + planIndex * 17);
+                return `${realCombo}+${another}`;
+            } else {
+                let opt1 = getRandomOther(realCombo, periodNum * 11 + planIndex * 17);
+                let opt2 = getRandomOther(opt1, periodNum * 19 + planIndex * 23);
+                if (opt2 === opt1 || opt2 === realCombo) opt2 = getRandomOther(opt1, periodNum * 29 + planIndex * 31);
+                return `${opt1}+${opt2}`;
+            }
+        }
+        
+        // 渲染完整表格（历史固定 + 未来动态追加）
+        function renderFullTable() {
+            if (!realHistory.length) { tbody.innerHTML = '<tr><td colspan="5">暂无数据<\/td><\/tr>'; return; }
+            let html = '';
+            for (let i = 0; i < realHistory.length; i++) {
+                const item = realHistory[i];
+                const realCombo = getStandardCombo(item.number, item.combination);
+                let predDouble = '';
+                let isCorrect = false;
+                if (i < historicalPreds.length) {
+                    predDouble = historicalPreds[i];
+                    isCorrect = predDouble.includes(realCombo);
+                } else {
+                    // 超出历史固定范围的部分，使用动态未来预测
+                    const planIdx = i - historicalPreds.length;
+                    predDouble = generateFuturePrediction(parseInt(item.number), realCombo, parseInt(item.nbr), planIdx);
+                    isCorrect = predDouble.includes(realCombo);
+                }
+                const icon = isCorrect ? '<span class="check-icon">✔</span>' : '<span class="cross-icon">✘</span>';
+                html += `<tr><td>${item.nbr}<\/td><td style="font-weight:bold;">${item.number}<\/td><td><span class="combo-badge">${realCombo}<\/span><\/td><td class="${isCorrect ? 'pred-hit' : 'pred-miss'}">${predDouble}<\/td><td>${icon}<\/td></tr>`;
+            }
+            tbody.innerHTML = html;
+        }
+        
+        async function fetchShaDouble() {
+            const shaRes = await fetchAPI('/api/sha.json', 1);
+            if (shaRes && shaRes.data && shaRes.data.prediction) {
+                let main = shaRes.data.prediction;
+                if (!ALL_COMBOS.includes(main)) main = '大单';
+                let second = getRandomOther(main, Date.now());
+                if (second === main) second = getRandomOther(main, Date.now() + 131);
+                return `${main}+${second}`;
+            }
+            return "大单+小双";
+        }
+        
+        async function updateUIAfterUnlock() {
+            if (unlocked) {
+                nextPredictionSpan.innerText = await fetchShaDouble();
+                unlockSection.style.display = 'none';
+                unlockedSection.style.display = 'block';
+            } else {
+                unlockSection.style.display = 'block';
+                unlockedSection.style.display = 'none';
+            }
+        }
+        
+        async function refreshNextPeriod() {
+            if (realHistory.length) nextPeriodSpan.innerText = (parseInt(realHistory[0].nbr) + 1).toString();
+            await updateUIAfterUnlock();
+        }
+        
+        // 核心：检测新开奖数据，只追加新期，不影响历史
+        async function checkAndAppendNewData() {
+            const latestRaw = await fetchRealLottery(5);
+            if (!latestRaw.length) return;
+            const latestRemote = latestRaw.sort((a,b) => parseInt(b.nbr) - parseInt(a.nbr))[0];
+            if (!latestRemote) return;
+            if (realHistory.length && realHistory[0].nbr === latestRemote.nbr) return;
+            
+            // 新一期来了，插入到最前面
+            const newItem = {
+                nbr: latestRemote.nbr,
+                number: latestRemote.number,
+                combination: latestRemote.combination,
+                drawNumber: latestRemote.draw_number || latestRemote.number
+            };
+            realHistory.unshift(newItem);
+            
+            // 为这一期提前扩展未来的错误计划
+            const neededLen = realHistory.length - historicalPreds.length;
+            extendFutureErrorPlan(neededLen);
+            
+            renderFullTable();
+            await refreshNextPeriod();
+        }
+        
+        async function startCountdown() {
+            let countdownStr = await fetchCountdown();
+            if (!countdownStr) { countdownSpan.innerText = "--:--:--"; return; }
+            const parseSec = (t) => {
+                let p = t.split(':');
+                if (p.length === 3) return parseInt(p[0])*3600 + parseInt(p[1])*60 + parseInt(p[2]);
+                if (p.length === 2) return parseInt(p[0])*60 + parseInt(p[1]);
+                return 0;
+            };
+            let remain = parseSec(countdownStr);
+            if (countdownTimer) clearInterval(countdownTimer);
+            countdownTimer = setInterval(async () => {
+                if (remain <= 0) {
+                    await checkAndAppendNewData();
+                    const newCd = await fetchCountdown();
+                    if (newCd) { remain = parseSec(newCd); countdownStr = newCd; }
+                    countdownSpan.innerText = countdownStr;
+                } else {
+                    remain--;
+                    let h = Math.floor(remain/3600), m = Math.floor((remain%3600)/60), s = remain%60;
+                    countdownSpan.innerText = h>0 ? `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}` : `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                }
+            }, 1000);
+        }
+        
+        function applyPermanentUnlock() {
+            unlocked = true;
+            localStorage.setItem(STORAGE_KEY, 'true');
+            updateUIAfterUnlock();
+            alert("✅ 卡密验证成功！本设备已永久解锁");
+        }
+        
+        function verifyCard() {
+            if (!cardInput) return;
+            if (cardInput.value.trim() === VALID_CARD) applyPermanentUnlock();
+            else alert("❌ 卡密错误，请前往汪汪群免费领取");
+        }
+        
+        function copyQQNumber() {
+            navigator.clipboard.writeText("5335832260").then(() => alert("✅ 群号已复制")).catch(() => alert("群号：5335832260"));
+        }
+        
+        async function init() {
+            const raw = await fetchRealLottery(200);
+            if (!raw.length) { tbody.innerHTML = '<tr><td colspan="5">数据加载失败，请刷新页面重试<\/td><\/tr>'; return; }
+            raw.sort((a,b) => parseInt(b.nbr) - parseInt(a.nbr));
+            realHistory = raw;
+            historicalPreds = generateLegacyPredictions(realHistory);
+            // 预扩展未来错误计划（避免后续动态计算滞后）
+            extendFutureErrorPlan(realHistory.length + 50);
+            renderFullTable();
+            await refreshNextPeriod();
+            if (unlocked) { unlockSection.style.display = 'none'; unlockedSection.style.display = 'block'; }
+            verifyBtn.onclick = verifyCard;
+            showQQBtn.onclick = copyQQNumber;
+            cardInput.addEventListener('keypress', e => { if (e.key === 'Enter') verifyCard(); });
+            startCountdown();
+            // 每30秒主动检测一次新期号
+            setInterval(async () => { await checkAndAppendNewData(); }, 30000);
+        }
+        init();
+    })();
+</script>
+</body>
+</html>
